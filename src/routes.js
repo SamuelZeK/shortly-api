@@ -16,7 +16,9 @@ router.post("/api/shorten", async (req, res) => {
       code,
       url,
     ]);
-    res.status(201).json({ code, short: `${process.env.PUBLIC_URL}/${code}` });
+    res
+      .status(201)
+      .json({ code, short: `${process.env.RENDER_EXTERNAL_URL}/${code}` });
   } catch (e) {
     if (e.code === "23505") {
       return res.status(409).json({ error: "Code collision, retry" });
