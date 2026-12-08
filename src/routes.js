@@ -16,7 +16,7 @@ router.post("/api/shorten", async (req, res) => {
   if (rows.length) {
     return res.json({
       code: rows[0].code,
-      short: `${process.env.PUBLIC_URL}/r/${rows[0].code}`,
+      short: `${process.env.RENDER_EXTERNAL_URL}/r/${rows[0].code}`,
       existing: true,
     });
   }
