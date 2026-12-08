@@ -1,10 +1,11 @@
 const Redis = require("ioredis");
 
-const r = new Redis({
-  host: process.env.REDIS_HOST || "localhost",
-  port: process.env.REDIS_PORT || 6379,
-  lazyConnect: true,
+const r = new Redis(process.env.REDIS_URL, {
   maxRetriesPerRequest: 2,
+  retryStrategy: (times) => {
+    if (times > 5) return null;
+    return Math.min(times * 200, 2000);
+  },
 });
 
 r.on("error", (err) => {
