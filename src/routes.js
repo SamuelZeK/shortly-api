@@ -9,6 +9,17 @@ const router = express.Router();
 // POST /api/shorten
 router.post("/api/shorten", async (req, res) => {
   const url = validateUrl(req.body?.url);
+  const { rows } = await pool.query(
+    "SELECT code FROM urls WHERE original = $1",
+    [url],
+  );
+  if (rows.length) {
+    return res.json({
+      code: rows[0].code,
+      short: `${process.env.PUBLIC_URL}/r/${rows[0].code}`,
+      existing: true,
+    });
+  }
   const code = crypto.randomBytes(4).toString("base64url").slice(0, 6);
 
   try {
