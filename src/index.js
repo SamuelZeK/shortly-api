@@ -1,10 +1,13 @@
 require("dotenv").config();
 const express = require("express");
+const cors = require("cors");
 const pool = require("./db");
 const cache = require("./cache");
 const routes = require("./routes");
 
 const app = express();
+
+app.use(cors());
 
 // Middleware (order matters: parsers before routes)
 app.use(express.json({ limit: "1mb" }));

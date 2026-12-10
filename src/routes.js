@@ -14,6 +14,7 @@ router.post("/api/shorten", async (req, res) => {
     [url],
   );
   if (rows.length) {
+    // console.log("rows", rows, rows[0].code);
     return res.json({
       code: rows[0].code,
       short: `${process.env.RENDER_EXTERNAL_URL}/r/${rows[0].code}`,
@@ -29,7 +30,7 @@ router.post("/api/shorten", async (req, res) => {
     ]);
     res
       .status(201)
-      .json({ code, short: `${process.env.RENDER_EXTERNAL_URL}/${code}` });
+      .json({ code, short: `${process.env.RENDER_EXTERNAL_URL}/r/${code}` });
   } catch (e) {
     if (e.code === "23505") {
       return res.status(409).json({ error: "Code collision, retry" });
@@ -54,6 +55,10 @@ router.get("/r/:code", async (req, res) => {
     }
   } catch {
     // Redis down → fall through to Postgres
+    const { rows } = await pool.query(
+      "SELECT code FROM urls WHERE original = $1",
+      [url],
+    );
   }
 
   // Cache miss → hit Postgres
